@@ -1,0 +1,43 @@
+name: Build Radar100 APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'Radar100-main.zip'
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt update
+          sudo apt install -y zip unzip \
+            build-essential git python3-pip \
+            python3-venv openjdk-17-jdk \
+            autoconf libtool pkg-config \
+            zlib1g-dev libffi-dev libssl-dev
+
+      - name: Extract project
+        run: |
+          unzip Radar100-main.zip
+          ls -la
+
+      - name: Install Buildozer
+        run: |
+          python3 -m pip install --user \
+            --break-system-packages buildozer cython
+
+      - name: Build APK
+        working-directory: radar100_android
+        run: |
+          ~/.local/bin/buildozer android debug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Radar100-APK
+          path: radar100_android/bin/*.apk
